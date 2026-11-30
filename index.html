@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Untuk Amanda 💗</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px;overflow-x:hidden;
+    font-family:"Comic Sans MS","Chalkboard SE","Comic Neue",system-ui,sans-serif;color:#8a1c52;
+    background:linear-gradient(135deg,#ffd6e8,#ffb3d1,#ffe4f1,#ffc2dc);background-size:300% 300%;animation:bg 10s ease infinite}
+  @keyframes bg{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+  .card{position:relative;z-index:2;width:100%;max-width:420px;background:rgba(255,255,255,.88);border:3px solid #fff;border-radius:32px;
+    padding:32px 24px;text-align:center;box-shadow:0 16px 40px rgba(214,51,132,.28)}
+  .pop{animation:pop .5s ease}
+  @keyframes pop{from{opacity:0;transform:scale(.85) translateY(20px)}to{opacity:1;transform:none}}
+  .emoji{font-size:72px;display:inline-block;animation:bounce 1.4s ease-in-out infinite}
+  @keyframes bounce{50%{transform:translateY(-12px) rotate(6deg)}}
+  h1{font-size:24px;margin:14px 0 10px}
+  p{font-size:17px;line-height:1.7}
+  .buttons{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:24px}
+  button{font:inherit;font-size:16px;font-weight:bold;border:0;border-radius:999px;padding:13px 24px;cursor:pointer;
+    background:#ff4f9a;color:#fff;box-shadow:0 5px 0 #c72e73;transition:transform .15s}
+  button:hover{transform:scale(1.06)}
+  button:active{transform:translateY(4px);box-shadow:0 1px 0 #c72e73}
+  button.alt{background:#fff;color:#d63384;box-shadow:0 5px 0 #f3a6c8}
+  #music{position:fixed;top:14px;right:14px;z-index:3;padding:10px 14px;display:none}
+  .float{position:fixed;bottom:-40px;z-index:1;pointer-events:none;animation:up linear forwards}
+  @keyframes up{to{transform:translateY(-115vh) rotate(360deg);opacity:.2}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}.float{display:none}}
+</style>
+</head>
+<body>
+<button id="music" class="alt" aria-label="Nyalakan atau matikan musik">🔊</button>
+<main class="card pop" id="card" aria-live="polite">
+  <div class="emoji" id="emoji"></div>
+  <h1 id="title"></h1>
+  <p id="text"></p>
+  <div class="buttons" id="buttons"></div>
+</main>
+
+<script>
+const steps = [
+  {e:"💌", t:"Hai, Amanda!", p:"Ada pesan spesial yang cuma buat kamu. Mau buka?", b:"Buka dong 🎀"},
+  {e:"🥺", t:"Cek dulu, ya", p:"Katanya akhir-akhir ini lagi drop, ya?", b:"Iya, sedikit 🥹", alt:"Lumayan capek 😮‍💨"},
+  {e:"🤗", t:"Sini, peluk jauh dulu", p:"Nggak apa-apa kalau capek. Tarik napas pelan-pelan... lalu hembuskan.", b:"Sudah 🌸"},
+  {e:"🍓", t:"Satu pertanyaan lagi", p:"Mau terima suntikan semangat?", b:"Mau banget! 💖", run:"Nggak mau 😝"},
+  {e:"🔥", t:"Untuk Amanda 💗", p:"Amanda, mungkin sekarang lagi berat dan tenaga rasanya tinggal sedikit. Tapi lihat, kamu masih berdiri, masih berusaha, dan masih mau semangat. Itu bukti kalau kamu jauh lebih kuat dari yang kamu kira. Sudah banyak hari sulit yang berhasil kamu lewati, dan yang ini pun pasti bisa. Ayo bangkit pelan-pelan, Amanda. Kamu hebat, dan perjuanganmu sangat berarti. 🔥", b:"Aku semangat! 💪"},
+  {e:"🥳", t:"Yeay, gitu dong!", p:"Semoga harimu dan pekerjaanmu lancar. Jangan lupa istirahat, makan, dan senyum hari ini. 🌷", b:"Ulangi lagi 🔁"}
+];
+
+let i = 0;
+const $ = id => document.getElementById(id);
+
+function makeButton(label, onClick, cls){
+  const b = document.createElement("button");
+  b.textContent = label;
+  if(cls) b.className = cls;
+  b.onclick = onClick;
+  $("buttons").appendChild(b);
+  return b;
+}
+
+function render(){
+  const s = steps[i];
+  $("emoji").textContent = s.e;
+  $("title").textContent = s.t;
+  $("text").textContent = s.p;
+  $("buttons").innerHTML = "";
+  makeButton(s.b, next);
+  if(s.alt) makeButton(s.alt, next, "alt");
+  if(s.run){
+    const r = makeButton(s.run, null, "alt");
+    let n = 0;
+    const flee = () => {
+      n++;
+      if(n >= 5){ r.textContent = "Oke deh, mau 🙈"; r.style.transform = ""; r.onclick = next; return; }
+      const x = (Math.random()*120-60), y = (Math.random()*70+10);
+      r.style.transform = `translate(${x}px,${y}px)`;
+    };
+    r.onpointerenter = e => { if(e.pointerType === "mouse" && n < 5) flee(); };
+    r.onclick = flee;
+  }
+  const c = $("card");
+  c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");
+  if(i >= 4) burst(35);
+}
+
+function next(){
+  startMusic();
+  i = (i + 1) % steps.length;
+  render();
+}
+
+function heart(delay){
+  setTimeout(() => {
+    const h = document.createElement("span");
+    h.className = "float";
+    h.textContent = ["💗","💖","🌸","🎀","✨"][Math.floor(Math.random()*5)];
+    h.style.left = Math.random()*95 + "vw";
+    h.style.fontSize = 16 + Math.random()*22 + "px";
+    h.style.animationDuration = 4 + Math.random()*4 + "s";
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 8500);
+  }, delay || 0);
+}
+function burst(n){ for(let k=0;k<n;k++) heart(k*70); }
+setInterval(heart, 600);
+
+/* ===== MUSIK =====
+   Kalau ada file "musik.mp3" di folder yang sama, itu yang diputar.
+   Kalau tidak ada, diputar melodi kotak musik buatan sendiri. */
+const song = new Audio("musik.mp3");
+song.loop = true;
+let started = false, playing = false, useSynth = false, ctx, timer, step = 0;
+const notes = [523,659,784,659,880,784,659,587, 523,587,659,784,659,587,523,0,
+               698,880,1047,880,784,659,784,880, 784,659,587,659,523,0,523,0];
+
+function tick(){
+  const f = notes[step++ % notes.length];
+  if(!f) return;
+  const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+  o.type = "triangle"; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.15, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+  o.connect(g).connect(ctx.destination);
+  o.start(t); o.stop(t + 0.75);
+}
+
+function synth(){
+  useSynth = true;
+  clearInterval(timer);
+  ctx.resume();
+  timer = setInterval(tick, 320);
+}
+
+function play(){
+  playing = true;
+  $("music").textContent = "🔊";
+  if(useSynth) return synth();
+  song.play().catch(() => { if(playing) synth(); });
+}
+
+function pause(){
+  playing = false;
+  $("music").textContent = "🔇";
+  song.pause();
+  clearInterval(timer);
+}
+
+function startMusic(){
+  if(started) return;
+  started = true;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  ctx = new AC();
+  ctx.resume();
+  $("music").style.display = "block";
+  play();
+}
+
+$("music").onclick = () => playing ? pause() : play();
+render();
+</script>
+</body>
+</html>
